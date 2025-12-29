@@ -1,6 +1,6 @@
 import 'dart:async';
 import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:cr_file_saver/file_saver.dart';
+import 'package:file_saver/file_saver.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_storage/firebase_storage.dart';
@@ -560,18 +560,27 @@ abstract class SqlDatabase {
   }
 
   static Future<bool> exportDBFile() async {
-    final isPermitted = await CRFileSaver.requestWriteExternalStoragePermission();
-    if (isPermitted) {
+    try {
       String dbPath = path.join(_applicationDirectory.path, _dbName);
+      io.File sourceFile = io.File(dbPath);
+
+      if (!await sourceFile.exists()) {
+        return false;
+      }
+
       final timeCreated = GetTimeString.now;
-      await CRFileSaver.saveFileWithDialog(SaveFileDialogParams(
-        sourceFilePath: dbPath,
-        destinationFileName: "$timeCreated.db",
-      ));
+      await FileSaver.instance.saveAs(
+        name: timeCreated,
+        file: sourceFile,
+        fileExtension: "db",
+        mimeType: MimeType.other,
+      );
+
       return true;
+    } catch (e) {
+      return false;
     }
-    return false;
-  }
+}
 
   static Future<String?> importDBFile() async {
     String dbPath = path.join(_applicationDirectory.path, _dbName);
