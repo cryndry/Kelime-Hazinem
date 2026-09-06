@@ -31,7 +31,7 @@ dependencies:
   cloud_firestore: ^5.6.2
   firebase_storage: ^12.4.1
   firebase_analytics: ^11.4.1
-  google_mobile_ads: ^5.3.0
+  google_mobile_ads: ^9.1.0
   
   # Other utility packages
   url_launcher: ^6.3.2
