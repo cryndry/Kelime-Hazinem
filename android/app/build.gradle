@@ -49,11 +49,27 @@ android {
 
             minifyEnabled true 
             shrinkResources true
-            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+            proguardFiles 'proguard-android-optimize.txt', 'proguard-rules.pro'
         }
     }
 }
 
 flutter {
     source = "../.."
+}
+
+tasks.whenTaskAdded { task ->
+    if (task.name.startsWith("minify") && task.name.endsWith("WithR8")) {
+        task.doFirst {
+            def srcDir = rootProject.layout.buildDirectory.dir("app/intermediates/default_proguard_files/global").get().asFile
+            def dstDir = file("build/intermediates/default_proguard_files/global")
+            if (srcDir.exists() && (!dstDir.exists() || dstDir.list().length == 0)) {
+                dstDir.mkdirs()
+                copy {
+                    from srcDir
+                    into dstDir
+                }
+            }
+        }
+    }
 }

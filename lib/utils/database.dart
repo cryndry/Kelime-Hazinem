@@ -580,18 +580,18 @@ abstract class SqlDatabase {
     } catch (e) {
       return false;
     }
-}
+  }
 
   static Future<String?> importDBFile() async {
     String dbPath = path.join(_applicationDirectory.path, _dbName);
 
-    final result = await FilePicker.platform.pickFiles();
+    final result = await FilePicker.pickFile();
     if (result != null) {
-      if (result.files.single.extension != "db") {
+      if (result.extension != "db") {
         return "Geçersiz bir dosya seçtiniz. Lütfen doğru dosyayı seçtiğinizden emin olun.";
       }
 
-      final newDBFilePath = result.files.single.path!;
+      final newDBFilePath = result.path!;
       try {
         Uint8List newDBFileBytes = io.File(newDBFilePath).readAsBytesSync();
         await io.File(dbPath).writeAsBytes(newDBFileBytes, flush: true);
@@ -605,7 +605,7 @@ abstract class SqlDatabase {
       });
 
       await Future.delayed(MyDurations.millisecond500);
-      return "Yükleme Başarılı! Uygulama yeniden başlatmanızı tavsiye ederiz.";
+      return "Yükleme Başarılı! Uygulamayı yeniden başlatmanızı öneririz.";
     }
     return null;
   }
